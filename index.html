@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store Route</title>
+<style>body{font:16px system-ui,sans-serif;max-width:640px;margin:1rem auto;padding:0 1rem}textarea{width:100%;box-sizing:border-box;font:inherit;padding:.4rem}button{padding:.5rem .9rem;font-size:1rem;margin:.3rem 0}h3{margin:1rem 0 .2rem}</style></head><body>
+<h1>Store Route</h1>
+<p>1. Put the store sections in the order you walk them (one per line). Saved in your browser.</p>
+<textarea id="layout" rows="7"></textarea>
+<p>2. Paste your shopping list. Add <code>@Section</code> to force an item into a section.</p>
+<textarea id="list" rows="8" placeholder="milk&#10;bananas&#10;bread&#10;chicken breast"></textarea>
+<button id="go">Sort my list</button>
+<div id="out"></div>
+<script src="route.js"></script>
+<script>
+const L = document.getElementById("layout"), T = document.getElementById("list"), out = document.getElementById("out");
+L.value = localStorage.getItem("sr_layout") || "Produce\nBakery\nDeli\nMeat\nPantry\nSnacks\nDrinks\nDairy\nFrozen\nHousehold";
+T.value = localStorage.getItem("sr_list") || "";
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+document.getElementById("go").onclick = () => {
+  localStorage.setItem("sr_layout", L.value); localStorage.setItem("sr_list", T.value);
+  const layout = L.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  const route = plan(T.value, layout);
+  out.innerHTML = route.map((g) => "<h3>" + esc(g.section) + "</h3>" + g.items.map((i) => '<label><input type="checkbox"> ' + esc(i) + "</label><br>").join("")).join("") || "<p>Nothing to sort.</p>";
+};
+</script></body></html>
